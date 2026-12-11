@@ -15,7 +15,7 @@ export default function PatientInbox() {
 
   return (
     <div>
-      <h1 style={{ fontSize: '1.75rem', marginBottom: 4 }}>Inbox</h1>
+      <h1 className="page-title">Inbox</h1>
       <p style={{ color: 'var(--text-muted)', marginBottom: 18 }}>
         Replies and clinician-reviewed results from your doctors, newest first.
       </p>

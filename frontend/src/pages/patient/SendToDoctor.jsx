@@ -8,7 +8,6 @@ export default function SendToDoctor() {
   const [query, setQuery] = useState('');
   const [doctors, setDoctors] = useState([]);
   const [selectedDoctor, setSelectedDoctor] = useState(null);
-  const [expiresInDays, setExpiresInDays] = useState(7);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
@@ -44,7 +43,6 @@ export default function SendToDoctor() {
         body: JSON.stringify({
           doctorId: selectedDoctor._id,
           reportIds: selectedReports,
-          expiresInDays,
         }),
       });
       setStatus(res.message);
@@ -58,9 +56,9 @@ export default function SendToDoctor() {
 
   return (
     <div>
-      <h1 style={{ fontSize: '1.75rem', marginBottom: 4 }}>Send to Doctor</h1>
+      <h1 className="page-title">Send to Doctor</h1>
       <p style={{ color: 'var(--text-muted)', marginBottom: 22 }}>
-        Choose one or more reports, verify the clinician by profile details, and grant timed access.
+        Choose one or more reports, verify the clinician by profile details, and share securely.
       </p>
 
       {status && (
@@ -121,20 +119,6 @@ export default function SendToDoctor() {
               })}
             </div>
           )}
-
-          <div style={{ marginTop: 16 }}>
-            <label className="label">Timed Access Duration (days)</label>
-            <select
-              className="select"
-              value={expiresInDays}
-              onChange={(e) => setExpiresInDays(Number(e.target.value))}
-            >
-              <option value={1}>1 day</option>
-              <option value={3}>3 days</option>
-              <option value={7}>7 days</option>
-              <option value={14}>14 days</option>
-            </select>
-          </div>
         </div>
 
         {/* Step 2: Find & Confirm Doctor */}

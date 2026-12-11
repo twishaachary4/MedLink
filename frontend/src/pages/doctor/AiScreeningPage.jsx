@@ -79,7 +79,7 @@ export default function AiScreeningPage() {
 
   return (
     <div>
-      <h1 style={{ fontSize: '1.75rem', marginBottom: 4 }}>Multimodal AI Screening</h1>
+      <h1 className="page-title">Multimodal AI Screening</h1>
       <p style={{ color: 'var(--text-muted)', marginBottom: 18 }}>
         Combine shared medical imaging/PDFs with structured clinical parameters for decision support.
       </p>
@@ -325,9 +325,9 @@ export default function AiScreeningPage() {
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => navigate('/doctor/review-queue')}
+                onClick={() => navigate('/doctor/audit-trail')}
               >
-                Proceed to Review Queue <ArrowRight size={16} />
+                View Audit Trail <ArrowRight size={16} />
               </button>
             </div>
           </div>

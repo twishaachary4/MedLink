@@ -16,7 +16,7 @@ export default function DoctorsVisited() {
 
   return (
     <div>
-      <h1 style={{ fontSize: '1.75rem', marginBottom: 4 }}>Doctors Visited</h1>
+      <h1 className="page-title">Doctors Visited</h1>
       <p style={{ color: 'var(--text-muted)', marginBottom: 22 }}>
         Automatically compiled from your reports. Click any doctor to filter your Home timeline.
       </p>

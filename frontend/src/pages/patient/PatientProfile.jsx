@@ -70,7 +70,7 @@ export default function PatientProfile() {
 
   return (
     <div style={{ maxWidth: 720 }}>
-      <h1 style={{ fontSize: '1.75rem', marginBottom: 4 }}>Patient Profile</h1>
+      <h1 className="page-title">Patient Profile</h1>
       <p style={{ color: 'var(--text-muted)', marginBottom: 22 }}>
         Manage your personal details, theme, password, and account.
       </p>

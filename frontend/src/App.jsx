@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import ScrollManager from './components/ScrollManager';
 
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
@@ -17,7 +18,7 @@ import DoctorLayout from './pages/doctor/DoctorLayout';
 import DoctorHome from './pages/doctor/DoctorHome';
 import DoctorPatients from './pages/doctor/DoctorPatients';
 import AiScreeningPage from './pages/doctor/AiScreeningPage';
-import ReviewQueuePage from './pages/doctor/ReviewQueuePage';
+import AuditTrailPage from './pages/doctor/AuditTrailPage';
 import DoctorProfile from './pages/doctor/DoctorProfile';
 
 function ProtectedRoute({ role, children }) {
@@ -35,6 +36,7 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
+          <ScrollManager />
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
@@ -66,7 +68,8 @@ export default function App() {
               <Route index element={<DoctorHome />} />
               <Route path="patients" element={<DoctorPatients />} />
               <Route path="screening" element={<AiScreeningPage />} />
-              <Route path="review-queue" element={<ReviewQueuePage />} />
+              <Route path="audit-trail" element={<AuditTrailPage />} />
+              <Route path="review-queue" element={<Navigate to="/doctor/audit-trail" replace />} />
               <Route path="profile" element={<DoctorProfile />} />
             </Route>
 

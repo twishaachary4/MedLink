@@ -9,7 +9,7 @@ export default function Logo({ size = 34, showText = true }) {
           height: size,
           borderRadius: 10,
           objectFit: 'cover',
-          background: '#FAF8F1',
+          background: '#FFFFFF',
           padding: 2,
           border: '1px solid var(--border)',
         }}

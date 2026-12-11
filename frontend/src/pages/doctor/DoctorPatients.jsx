@@ -44,7 +44,7 @@ export default function DoctorPatients() {
 
   return (
     <div>
-      <h1 style={{ fontSize: '1.75rem', marginBottom: 4 }}>Patients</h1>
+      <h1 className="page-title">Patients</h1>
       <p style={{ color: 'var(--text-muted)', marginBottom: 22 }}>
         Patients with active shared reports. Open any PDF to Scan with AI or send a direct Reply.
       </p>

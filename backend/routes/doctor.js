@@ -233,6 +233,18 @@ router.post('/screening/run/:shareId', async (req, res) => {
   }
 });
 
+router.get('/audit-trail', async (req, res) => {
+  try {
+    const auditLogs = await AuditLog.find({ userId: req.user._id })
+      .sort({ timestamp: -1 })
+      .limit(100)
+      .lean();
+    res.json({ auditLogs });
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to load audit trail.' });
+  }
+});
+
 router.get('/review-queue', async (req, res) => {
   try {
     const screenings = await AiScreening.find({

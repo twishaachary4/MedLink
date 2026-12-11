@@ -82,7 +82,7 @@ export default function PatientHome() {
         }}
       >
         <div>
-          <h1 style={{ fontSize: '1.75rem', marginBottom: 4 }}>Medical Timeline</h1>
+          <h1 className="page-title">Medical Timeline</h1>
           <p style={{ color: 'var(--text-muted)', margin: 0 }}>
             Your uploaded reports grouped by month, newest first.
           </p>

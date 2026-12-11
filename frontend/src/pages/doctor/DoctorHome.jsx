@@ -17,7 +17,7 @@ export default function DoctorHome() {
 
   return (
     <div>
-      <h1 style={{ fontSize: '1.75rem', marginBottom: 4 }}>Reviewed Cases</h1>
+      <h1 className="page-title">Reviewed Cases</h1>
       <p style={{ color: 'var(--text-muted)', marginBottom: 22 }}>
         Cases where a reply was sent show your reply as proof. Report files are removed once replied or closed.
       </p>

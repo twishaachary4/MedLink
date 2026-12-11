@@ -4,7 +4,7 @@ import {
   Home,
   Users,
   BrainCircuit,
-  ClipboardCheck,
+  History,
   UserCircle,
   Menu,
   X,
@@ -21,7 +21,7 @@ export default function DoctorLayout() {
     { to: '/doctor', label: 'Home', icon: Home, end: true },
     { to: '/doctor/patients', label: 'Patients', icon: Users },
     { to: '/doctor/screening', label: 'AI Screening', icon: BrainCircuit },
-    { to: '/doctor/review-queue', label: 'Review Queue', icon: ClipboardCheck },
+    { to: '/doctor/audit-trail', label: 'Audit Trail', icon: History },
     { to: '/doctor/profile', label: 'Profile', icon: UserCircle },
   ];
 
