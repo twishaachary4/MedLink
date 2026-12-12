@@ -1,16 +1,44 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Lock } from 'lucide-react';
+import { CheckCircle2, Lock, Trash2 } from 'lucide-react';
 import { apiFetch } from '../../services/api';
+import ConfirmModal from '../../components/ConfirmModal';
 
 export default function DoctorHome() {
   const [cases, setCases] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     apiFetch('/api/doctor/home')
       .then(setCases)
       .finally(() => setLoading(false));
   }, []);
+
+  const handleDelete = async () => {
+    const target = deleteTarget;
+    setDeleteTarget(null);
+    setError('');
+    try {
+      await apiFetch(`/api/doctor/shares/${target._id}`, { method: 'DELETE' });
+      setCases((prev) => prev.filter((c) => c._id !== target._id));
+    } catch (err) {
+      setError(err.message || 'Could not delete the case.');
+    }
+  };
+
+  const deleteButton = (c) => (
+    <button
+      type="button"
+      className="btn btn-ghost btn-sm"
+      style={{ color: 'var(--danger)' }}
+      onClick={() => setDeleteTarget(c)}
+      aria-label={`Delete case for ${c.patientName}`}
+      title="Delete"
+    >
+      <Trash2 size={16} />
+    </button>
+  );
 
   const repliedCases = cases.filter((c) => c.status === 'replied');
   const otherCases = cases.filter((c) => c.status !== 'replied');
@@ -21,6 +49,12 @@ export default function DoctorHome() {
       <p style={{ color: 'var(--text-muted)', marginBottom: 22 }}>
         Cases where a reply was sent show your reply as proof. Report files are removed once replied or closed.
       </p>
+
+      {error && (
+        <div className="badge badge-danger" style={{ width: '100%', padding: '10px 14px', marginBottom: 16, borderRadius: 10 }}>
+          {error}
+        </div>
+      )}
 
       {loading ? (
         <div className="card">Loading cases...</div>
@@ -52,9 +86,12 @@ export default function DoctorHome() {
                           {c.reason}
                         </span>
                       </div>
-                      <span className="badge badge-sage">
-                        <CheckCircle2 size={13} /> Replied · Report Removed
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span className="badge badge-sage">
+                          <CheckCircle2 size={13} /> Replied · Report Removed
+                        </span>
+                        {deleteButton(c)}
+                      </div>
                     </div>
                     <div
                       style={{
@@ -86,9 +123,12 @@ export default function DoctorHome() {
                       <div style={{ fontWeight: 600 }}>{c.patientName}</div>
                       <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>{c.reason}</div>
                     </div>
-                    <span className="badge">
-                      <Lock size={12} /> {c.status}
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span className="badge">
+                        <Lock size={12} /> {c.status}
+                      </span>
+                      {deleteButton(c)}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -96,6 +136,17 @@ export default function DoctorHome() {
           </section>
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete this case?"
+        message={deleteTarget ? `The case for ${deleteTarget.patientName} will be removed from your inbox. This cannot be undone.` : ''}
+        confirmLabel="Delete"
+        cancelLabel="Keep"
+        danger
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

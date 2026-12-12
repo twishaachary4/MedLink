@@ -13,20 +13,22 @@ import {
   Languages,
   UserRound,
   UserPlus,
-  History,
   Lock,
   Gauge,
   Eye,
-  CheckCircle2,
+  Trash2,
+  MessageSquareReply,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Reveal from '../components/Reveal';
+import EcgLine from '../components/EcgLine';
+import CaseCard from '../components/CaseCard';
 import { apiFetch } from '../services/api';
 
 const QUICK_ACCESS = [
   { to: '/login', icon: UserRound, title: 'Patient Portal', desc: 'Records, inbox & sharing' },
-  { to: '/login', icon: Stethoscope, title: 'Doctor Portal', desc: 'Screening & audit trail' },
+  { to: '/login', icon: Stethoscope, title: 'Doctor Portal', desc: 'Screening & replies' },
   { to: '/signup', icon: UserPlus, title: 'Create Account', desc: 'Join as patient or doctor' },
 ];
 
@@ -34,14 +36,14 @@ const WHY = [
   { icon: Eye, title: 'Explainable Results', desc: 'Heatmaps and parameter breakdowns show what drove each suggestion.' },
   { icon: Gauge, title: 'Confidence Aware', desc: 'Low, medium or high confidence, and abstention on poor image quality.' },
   { icon: Lock, title: 'Zero Retention', desc: 'Doctor access to reports ends as soon as a case is replied to or closed.' },
-  { icon: History, title: 'Full Audit Trail', desc: 'Every screening run and action is timestamped for accountability.' },
+  { icon: Trash2, title: 'Delete Anytime', desc: 'Patients and doctors can remove inbox items whenever they choose.' },
 ];
 
 const HOW_IT_WORKS = [
   { step: '01', icon: FileUp, title: 'Patient Uploads Reports', desc: 'Upload lab reports, prescriptions or imaging — or capture multi-page photos by camera — unified into a clean PDF.' },
   { step: '02', icon: Share2, title: 'Shares with a Doctor', desc: 'Select specific records and share them with a verified clinician by name, email or department.' },
   { step: '03', icon: BrainCircuit, title: 'Doctor Runs AI Screening', desc: 'Clinicians combine shared images with structured vitals for explainable, non-diagnostic decision support.' },
-  { step: '04', icon: History, title: 'Every Step Is Logged', desc: 'Screening runs and actions are recorded in a timestamped audit trail for the doctor.' },
+  { step: '04', icon: MessageSquareReply, title: 'Doctor Replies, Access Ends', desc: 'The reply lands in the patient inbox and the doctor loses access to the report automatically.' },
 ];
 
 const FEATURES = [
@@ -50,7 +52,7 @@ const FEATURES = [
   { icon: FileSearch, title: 'Patient Record Management', desc: 'Monthly grouped timelines, doctor visit summaries and optional AI autofill for effortless organisation.' },
   { icon: Share2, title: 'Secure Sharing', desc: 'Share only the reports you choose with a clinician you have verified by their profile details.' },
   { icon: Lock, title: 'Access Removed After Reply', desc: 'Report files are removed from doctor access once a case is replied to or closed.' },
-  { icon: History, title: 'Complete Audit Trail', desc: 'Every AI screening run and action is timestamped and stored for accountability.' },
+  { icon: Trash2, title: 'You Control the Inbox', desc: 'Delete replies, cases and reports you no longer need, from either portal.' },
 ];
 
 function initials(name = '') {
@@ -71,63 +73,35 @@ export default function HomePage() {
       <Navbar />
 
       {/* Hero */}
-      <section className="hero">
-        <div className="container hero-grid">
+      <section className="ml-hero">
+        <EcgLine className="ml-hero-ecg" />
+        <div className="container ml-hero-grid">
           <div className="page-fade">
-            <span className="badge badge-sage">Multimodal Clinical Decision Support</span>
             <h1>
-              Smarter screening that <span>supports clinicians</span>, never replaces them.
+              <span>Share a report.</span>
+              <span>Get an answer.</span>
+              <span>Then it&rsquo;s gone.</span>
             </h1>
-            <p className="hero-sub">
-              MedLink connects patients and doctors through structured medical records, secure
-              sharing, and vision-plus-vitals decision support with transparent confidence and
-              human review.
+            <p className="ml-hero-sub">
+              MedLink lets patients send records to a doctor for a time they choose. The doctor
+              reviews them with AI-assisted screening, replies, and access closes on its own.
             </p>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <Link to="/signup" className="btn btn-primary">
-                Get Started <ArrowRight size={16} />
+                Create an account <ArrowRight size={16} />
               </Link>
-              <Link to="/login" className="btn btn-secondary">
-                Sign In to Portal
+              <Link to="/login" className="btn btn-outline-white">
+                Sign in
               </Link>
             </div>
+            <p className="ml-hero-note">
+              A decision-support prototype, not a diagnostic tool. Every AI result needs a
+              clinician&rsquo;s confirmation.
+            </p>
           </div>
 
-          <div className="hero-visual" aria-hidden="true">
-            <div className="float-card a">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-                <div className="icon-bubble" style={{ width: 38, height: 38, borderRadius: 12 }}>
-                  <BrainCircuit size={18} />
-                </div>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>AI Screening</div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    Possible findings · needs clinical confirmation
-                  </div>
-                </div>
-              </div>
-              {[['Image analysis', 78], ['Vitals correlation', 64], ['Confidence', 71]].map(([l, v]) => (
-                <div key={l} style={{ marginBottom: 12 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 5 }}>
-                    <span style={{ color: 'var(--text-muted)' }}>{l}</span>
-                    <strong>{v}%</strong>
-                  </div>
-                  <div className="mini-bar"><i style={{ width: `${v}%` }} /></div>
-                </div>
-              ))}
-            </div>
-            <div className="float-card b">
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <CheckCircle2 size={20} color="var(--primary)" />
-                <div style={{ fontSize: '0.84rem', fontWeight: 600 }}>Report shared securely</div>
-              </div>
-            </div>
-            <div className="float-card c">
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <History size={20} color="var(--primary)" />
-                <div style={{ fontSize: '0.84rem', fontWeight: 600 }}>Audit trail updated</div>
-              </div>
-            </div>
+          <div className="ml-hero-visual">
+            <CaseCard />
           </div>
         </div>
       </section>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, ScanSearch, MessageSquareReply } from 'lucide-react';
 import { getToken } from '../services/api';
 
@@ -44,11 +45,18 @@ export default function PdfViewerModal({
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div className="modal-backdrop" role="dialog" aria-modal="true">
       <div
         className="modal-panel"
-        style={{ maxWidth: 880, height: '86vh', display: 'flex', flexDirection: 'column' }}
+        style={{
+          maxWidth: 960,
+          height: '88vh',
+          maxHeight: '88vh',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
       >
         <div
           style={{
@@ -64,13 +72,18 @@ export default function PdfViewerModal({
           </button>
         </div>
 
+        {/* The viewer area fills the leftover height and keeps the document centred. */}
         <div
           style={{
             flex: 1,
+            minHeight: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             borderRadius: 12,
             overflow: 'hidden',
             border: '1px solid var(--border)',
-            background: 'var(--bg)',
+            background: 'var(--bg-subtle)',
           }}
         >
           {error ? (
@@ -79,9 +92,11 @@ export default function PdfViewerModal({
             <div style={{ padding: 24, color: 'var(--text-muted)' }}>Loading PDF...</div>
           ) : (
             <iframe
-              src={blobUrl}
+              // view=Fit shows the whole page in the middle of the viewer; navpanes/pagemode hide
+              // the thumbnail sidebar that used to push the page off to one side.
+              src={`${blobUrl}#view=Fit&zoom=page-fit&navpanes=0&pagemode=none`}
               title={title || 'PDF'}
-              style={{ width: '100%', height: '100%', border: 'none' }}
+              style={{ width: '100%', height: '100%', border: 'none', display: 'block' }}
             />
           )}
         </div>
@@ -116,6 +131,7 @@ export default function PdfViewerModal({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

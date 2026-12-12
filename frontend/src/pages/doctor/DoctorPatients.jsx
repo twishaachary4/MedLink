@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileText, Clock } from 'lucide-react';
+import { FileText, Clock, Trash2 } from 'lucide-react';
 import { apiFetch } from '../../services/api';
 import PdfViewerModal from '../../components/PdfViewerModal';
 import ConfirmModal from '../../components/ConfirmModal';
@@ -12,6 +12,7 @@ export default function DoctorPatients() {
   const [replyOpen, setReplyOpen] = useState(false);
   const [replyText, setReplyText] = useState('');
   const [confirmSendOpen, setConfirmSendOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [statusMsg, setStatusMsg] = useState('');
   const navigate = useNavigate();
 
@@ -40,6 +41,18 @@ export default function DoctorPatients() {
     setReplyText('');
     setStatusMsg('Reply sent to patient inbox. Report access has been removed.');
     loadShares();
+  };
+
+  const handleDelete = async () => {
+    const target = deleteTarget;
+    setDeleteTarget(null);
+    try {
+      await apiFetch(`/api/doctor/shares/${target._id}`, { method: 'DELETE' });
+      setShares((prev) => prev.filter((x) => x._id !== target._id));
+      setStatusMsg('Case deleted from your inbox.');
+    } catch (err) {
+      setStatusMsg(err.message || 'Could not delete the case.');
+    }
   };
 
   return (
@@ -88,14 +101,26 @@ export default function DoctorPatients() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => setActiveShare(s)}
-              >
-                <FileText size={15} />
-                Open PDF
-              </button>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => setActiveShare(s)}
+                >
+                  <FileText size={15} />
+                  Open PDF
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  style={{ color: 'var(--danger)' }}
+                  onClick={() => setDeleteTarget(s)}
+                  aria-label={`Delete ${s.patientName}'s report`}
+                  title="Delete"
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -153,6 +178,17 @@ export default function DoctorPatients() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete this case?"
+        message={deleteTarget ? `${deleteTarget.patientName}'s shared report will be removed from your inbox and you will lose access to it. This cannot be undone.` : ''}
+        confirmLabel="Delete"
+        cancelLabel="Keep"
+        danger
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
 
       <ConfirmModal
         open={confirmSendOpen}

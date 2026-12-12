@@ -1,17 +1,32 @@
 import { useEffect, useState } from 'react';
-import { Inbox } from 'lucide-react';
+import { Inbox, Trash2 } from 'lucide-react';
 import { apiFetch } from '../../services/api';
 import DisclaimerBanner from '../../components/DisclaimerBanner';
+import ConfirmModal from '../../components/ConfirmModal';
 
 export default function PatientInbox() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     apiFetch('/api/patient/inbox')
       .then(setMessages)
       .finally(() => setLoading(false));
   }, []);
+
+  const handleDelete = async () => {
+    const target = deleteTarget;
+    setDeleteTarget(null);
+    setError('');
+    try {
+      await apiFetch(`/api/patient/inbox/${target._id}`, { method: 'DELETE' });
+      setMessages((prev) => prev.filter((m) => m._id !== target._id));
+    } catch (err) {
+      setError(err.message || 'Could not delete the message.');
+    }
+  };
 
   return (
     <div>
@@ -21,6 +36,12 @@ export default function PatientInbox() {
       </p>
 
       <DisclaimerBanner />
+
+      {error && (
+        <div className="badge badge-danger" style={{ width: '100%', padding: '10px 14px', marginBottom: 16, borderRadius: 10 }}>
+          {error}
+        </div>
+      )}
 
       {loading ? (
         <div className="card">Loading inbox...</div>
@@ -51,9 +72,21 @@ export default function PatientInbox() {
                     </span>
                   )}
                 </div>
-                <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-                  {new Date(m.createdAt).toLocaleString()}
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                    {new Date(m.createdAt).toLocaleString()}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    style={{ color: 'var(--danger)' }}
+                    onClick={() => setDeleteTarget(m)}
+                    aria-label={`Delete message from ${m.doctorName}`}
+                    title="Delete"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
               </div>
 
               {m.reviewedResultSummary && (
@@ -79,6 +112,17 @@ export default function PatientInbox() {
           ))}
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete this message?"
+        message="This message from your doctor will be permanently removed from your inbox."
+        confirmLabel="Delete"
+        cancelLabel="Keep"
+        danger
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

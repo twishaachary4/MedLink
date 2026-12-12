@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom';
+
 export default function ConfirmModal({
   open,
   title = 'Confirm Action',
@@ -10,7 +12,7 @@ export default function ConfirmModal({
 }) {
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div className="modal-backdrop" role="dialog" aria-modal="true">
       <div className="modal-panel" style={{ maxWidth: 420 }}>
         <h3 style={{ marginBottom: 8 }}>{title}</h3>
@@ -28,6 +30,7 @@ export default function ConfirmModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -18,7 +18,6 @@ import DoctorLayout from './pages/doctor/DoctorLayout';
 import DoctorHome from './pages/doctor/DoctorHome';
 import DoctorPatients from './pages/doctor/DoctorPatients';
 import AiScreeningPage from './pages/doctor/AiScreeningPage';
-import AuditTrailPage from './pages/doctor/AuditTrailPage';
 import DoctorProfile from './pages/doctor/DoctorProfile';
 
 function ProtectedRoute({ role, children }) {
@@ -68,8 +67,7 @@ export default function App() {
               <Route index element={<DoctorHome />} />
               <Route path="patients" element={<DoctorPatients />} />
               <Route path="screening" element={<AiScreeningPage />} />
-              <Route path="audit-trail" element={<AuditTrailPage />} />
-              <Route path="review-queue" element={<Navigate to="/doctor/audit-trail" replace />} />
+              <Route path="review-queue" element={<Navigate to="/doctor/screening" replace />} />
               <Route path="profile" element={<DoctorProfile />} />
             </Route>
 

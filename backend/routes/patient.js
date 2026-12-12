@@ -271,4 +271,17 @@ router.get('/inbox', async (req, res) => {
   }
 });
 
+router.delete('/inbox/:id', async (req, res) => {
+  try {
+    const deleted = await InboxMessage.findOneAndDelete({
+      _id: req.params.id,
+      patientId: req.user._id,
+    });
+    if (!deleted) return res.status(404).json({ message: 'Message not found.' });
+    res.json({ message: 'Message deleted.' });
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to delete message.' });
+  }
+});
+
 module.exports = router;

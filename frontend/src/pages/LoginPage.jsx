@@ -1,9 +1,22 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { UserRound, Stethoscope, Timer, BrainCircuit, Trash2 } from 'lucide-react';
 import Logo from '../components/Logo';
 import ThemeToggle from '../components/ThemeToggle';
+import EcgLine from '../components/EcgLine';
 import { apiFetch } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+
+const DEMO = {
+  patient: { identifier: 'patient@demo.com', password: 'pat123' },
+  doctor: { identifier: 'doctor@demo.com', password: 'doc123' },
+};
+
+const POINTS = [
+  { icon: Timer, text: 'Patients choose how long a doctor can see a report.' },
+  { icon: BrainCircuit, text: 'Doctors screen with AI and reply from one place.' },
+  { icon: Trash2, text: 'Delete reports and messages whenever you like.' },
+];
 
 export default function LoginPage() {
   const [role, setRole] = useState('patient');
@@ -13,6 +26,13 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const { loginSuccess } = useAuth();
   const navigate = useNavigate();
+
+  const useDemo = (r) => {
+    setRole(r);
+    setIdentifier(DEMO[r].identifier);
+    setPassword(DEMO[r].password);
+    setError('');
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,56 +57,52 @@ export default function LoginPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <div
-        className="container"
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          paddingTop: 20,
-        }}
-      >
-        <Link to="/">
+    <div className="ml-login">
+      <aside className="ml-login-art">
+        <EcgLine className="ml-login-ecg" />
+        <Link to="/" className="ml-login-brand" aria-label="MedLink home">
           <Logo />
         </Link>
-        <ThemeToggle persist={false} />
-      </div>
 
-      <div
-        style={{
-          flex: 1,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: 20,
-        }}
-      >
-        <div className="card" style={{ width: '100%', maxWidth: 440, padding: 28 }}>
-          <h2 style={{ marginBottom: 6 }}>Welcome back</h2>
-          <p style={{ color: 'var(--text-muted)', marginBottom: 20, fontSize: '0.92rem' }}>
-            Choose your portal role and sign in.
-          </p>
+        <div className="ml-login-copy">
+          <h1>Share records for as long as you choose.</h1>
+          <ul>
+            {POINTS.map(({ icon: Icon, text }) => (
+              <li key={text}>
+                <span className="ml-login-icon">
+                  <Icon size={16} />
+                </span>
+                {text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 8,
-              padding: 4,
-              background: 'var(--bg-subtle)',
-              borderRadius: 12,
-              marginBottom: 18,
-            }}
-          >
-            {['patient', 'doctor'].map((r) => (
+      <main className="ml-login-main">
+        <div className="ml-login-top">
+          <ThemeToggle persist={false} />
+        </div>
+
+        <div className="ml-login-card">
+          <h2>Welcome back</h2>
+          <p className="ml-login-lead">Choose your portal and sign in.</p>
+
+          <div className="ml-role" role="tablist" aria-label="Portal role">
+            {[
+              { key: 'patient', label: 'Patient', icon: UserRound },
+              { key: 'doctor', label: 'Doctor', icon: Stethoscope },
+            ].map(({ key, label, icon: Icon }) => (
               <button
-                key={r}
+                key={key}
                 type="button"
-                className={`btn btn-sm ${role === r ? 'btn-primary' : 'btn-ghost'}`}
-                onClick={() => setRole(r)}
+                role="tab"
+                aria-selected={role === key}
+                className={`ml-role-btn ${role === key ? 'on' : ''}`}
+                onClick={() => setRole(key)}
               >
-                {r === 'patient' ? 'Patient' : 'Doctor'}
+                <Icon size={16} />
+                {label}
               </button>
             ))}
           </div>
@@ -126,18 +142,28 @@ export default function LoginPage() {
             </div>
 
             <button type="submit" className="btn btn-primary" disabled={loading}>
-              {loading ? 'Signing in...' : `Sign In as ${role === 'doctor' ? 'Doctor' : 'Patient'}`}
+              {loading ? 'Signing in...' : `Sign in as ${role === 'doctor' ? 'doctor' : 'patient'}`}
             </button>
           </form>
 
-          <p style={{ marginTop: 18, fontSize: '0.88rem', color: 'var(--text-muted)', textAlign: 'center' }}>
+          <div className="ml-demo">
+            <span>Just looking?</span>
+            <button type="button" onClick={() => useDemo('patient')}>
+              Fill demo patient
+            </button>
+            <button type="button" onClick={() => useDemo('doctor')}>
+              Fill demo doctor
+            </button>
+          </div>
+
+          <p className="ml-login-foot">
             New to MedLink?{' '}
             <Link to="/signup" style={{ color: 'var(--primary)', fontWeight: 600 }}>
               Create an account
             </Link>
           </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

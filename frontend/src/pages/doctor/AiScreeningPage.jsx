@@ -325,9 +325,9 @@ export default function AiScreeningPage() {
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => navigate('/doctor/audit-trail')}
+                onClick={() => navigate('/doctor/patients')}
               >
-                View Audit Trail <ArrowRight size={16} />
+                Back to patients <ArrowRight size={16} />
               </button>
             </div>
           </div>

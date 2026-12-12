@@ -4,7 +4,6 @@ const Share = require('../models/Share');
 const Report = require('../models/Report');
 const AiScreening = require('../models/AiScreening');
 const InboxMessage = require('../models/InboxMessage');
-const AuditLog = require('../models/AuditLog');
 const { authMiddleware, requireRole } = require('../middleware/auth');
 const {
   extractClinicalParamsFromPdf,
@@ -13,19 +12,6 @@ const {
 
 const router = express.Router();
 router.use(authMiddleware, requireRole('doctor'));
-
-async function logAudit(user, action, targetId, details = '') {
-  await AuditLog.create({
-    userId: user._id,
-    userName: user.name,
-    role: user.role,
-    action,
-    targetType: 'Case',
-    targetId: String(targetId),
-    details,
-    timestamp: new Date(),
-  });
-}
 
 async function getActiveShareWithReport(shareId, doctorId) {
   const share = await Share.findOne({
@@ -87,6 +73,26 @@ router.get('/patients', async (req, res) => {
     res.json(activeShares);
   } catch (err) {
     res.status(500).json({ message: 'Failed to load active patient shares.' });
+  }
+});
+
+router.delete('/shares/:shareId', async (req, res) => {
+  try {
+    const share = await Share.findOne({
+      _id: req.params.shareId,
+      doctorId: req.user._id,
+    });
+    if (!share) {
+      return res.status(404).json({ message: 'Case not found.' });
+    }
+
+    // Removing a case also removes any AI screenings run on it, so nothing is left behind.
+    await AiScreening.deleteMany({ shareId: share._id, doctorId: req.user._id });
+    await share.deleteOne();
+
+    res.json({ message: 'Case deleted from your inbox.' });
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to delete case.' });
   }
 });
 
@@ -154,13 +160,6 @@ router.post('/shares/:shareId/reply', async (req, res) => {
     share.reportId = null; // Revoke report access immediately
     await share.save();
 
-    await logAudit(
-      req.user,
-      'DIRECT_REPLY_SENT',
-      share._id,
-      `Replied to ${share.patientName} and revoked report access`
-    );
-
     res.json({ message: 'Reply sent to patient inbox. Report access removed.' });
   } catch (err) {
     res.status(500).json({ message: 'Failed to send reply.' });
@@ -219,29 +218,11 @@ router.post('/screening/run/:shareId', async (req, res) => {
       reviewStatus: 'pending',
     });
 
-    await logAudit(
-      req.user,
-      'AI_SCREENING_RUN',
-      screening._id,
-      `Ran multimodal AI screening for ${share.patientName}`
-    );
 
     res.status(201).json(screening);
   } catch (err) {
     console.error('AI screening error:', err);
     res.status(400).json({ message: err.message || 'AI screening failed.' });
-  }
-});
-
-router.get('/audit-trail', async (req, res) => {
-  try {
-    const auditLogs = await AuditLog.find({ userId: req.user._id })
-      .sort({ timestamp: -1 })
-      .limit(100)
-      .lean();
-    res.json({ auditLogs });
-  } catch (err) {
-    res.status(500).json({ message: 'Failed to load audit trail.' });
   }
 });
 
@@ -254,12 +235,7 @@ router.get('/review-queue', async (req, res) => {
       .sort({ createdAt: -1 })
       .lean();
 
-    const auditLogs = await AuditLog.find({ userId: req.user._id })
-      .sort({ timestamp: -1 })
-      .limit(50)
-      .lean();
-
-    res.json({ screenings, auditLogs });
+    res.json({ screenings });
   } catch (err) {
     res.status(500).json({ message: 'Failed to load review queue.' });
   }
@@ -285,13 +261,6 @@ router.post('/review/:screeningId', async (req, res) => {
     }
     screening.reviewedAt = new Date();
     await screening.save();
-
-    await logAudit(
-      req.user,
-      `REVIEW_${decision.toUpperCase()}`,
-      screening._id,
-      `Doctor marked AI screening ${decision} for ${screening.patientName}`
-    );
 
     res.json(screening);
   } catch (err) {
@@ -339,13 +308,6 @@ router.post('/review/:screeningId/reply', async (req, res) => {
       reportId: null, // Revoke report access immediately
     });
 
-    await logAudit(
-      req.user,
-      'REVIEW_REPLIED_AND_CLOSED',
-      screening._id,
-      `Sent reviewed reply to ${screening.patientName} and revoked report access`
-    );
-
     res.json({ message: 'Reply sent to patient inbox. Report access removed.' });
   } catch (err) {
     res.status(500).json({ message: 'Failed to send reviewed reply.' });
@@ -368,13 +330,6 @@ router.post('/review/:screeningId/done', async (req, res) => {
       closedAt: new Date(),
       reportId: null, // Revoke report access immediately
     });
-
-    await logAudit(
-      req.user,
-      'CASE_CLOSED_DONE',
-      screening._id,
-      `Closed case for ${screening.patientName} without reply; report access removed`
-    );
 
     res.json({ message: 'Case closed and report access removed.' });
   } catch (err) {
